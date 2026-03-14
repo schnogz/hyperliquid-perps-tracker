@@ -2,7 +2,7 @@
   "name": "fullstack-takehome",
   "author": "Andrew Schneider (https://github.com/schnogz)",
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
   },
   "scripts": {
     "build": "next build",
