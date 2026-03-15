@@ -41,13 +41,13 @@
       ]
     },
     "jsx": "react-jsx",
-    "incremental": true, 
-    "noEmit": true, 
+    "incremental": true,
+    "noEmit": true,
     "plugins": [
       {
         "name": "next"
       }
-    ] 
+    ]
   },
   "exclude": [
     "node_modules",

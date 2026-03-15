@@ -1,0 +1,67 @@
+'use client';
+
+import type { OrderbookData, Trade } from '@/app/lib/types';
+import cx from 'classnames';
+import { useState } from 'react';
+import { Tab } from '@/app/lib/constants';
+import { Orders } from './Orders';
+import { Trades } from './Trades';
+
+type OrderbookProps = {
+  data: OrderbookData | null;
+  isConnected: boolean;
+  coin: string;
+  trades: Trade[];
+  lastPrice: number | null;
+  priceDirection: 'up' | 'down' | null;
+  grouping: number;
+  onGroupingChange: (n: number) => void;
+};
+
+const TABS = [Tab.Orders, Tab.Trades] as const;
+
+export function Orderbook({ data, isConnected, coin, trades, lastPrice, priceDirection, grouping, onGroupingChange }: OrderbookProps) {
+  const [activeTab, setActiveTab] = useState<Tab>(Tab.Orders);
+  const [unit, setUnit] = useState(coin);
+
+  return (
+    <div className="flex size-full flex-col overflow-hidden bg-ob-bg">
+      {/* Tabs */}
+      <div className="flex border-b border-ob-border">
+        {TABS.map(tab => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={cx('flex-1 py-3 text-center text-sm font-medium transition-colors', {
+              'border-b-2 border-ob-red text-white': activeTab === tab,
+              'text-ob-secondary hover:text-ob-primary': activeTab !== tab,
+            })}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col">
+        {activeTab === Tab.Orders
+          ? (
+              <Orders
+                data={data}
+                isConnected={isConnected}
+                coin={coin}
+                unit={unit}
+                setUnit={setUnit}
+                grouping={grouping}
+                onGroupingChange={onGroupingChange}
+                lastPrice={lastPrice}
+                priceDirection={priceDirection}
+              />
+            )
+          : (
+              <Trades trades={trades} coin={coin} />
+            )}
+      </div>
+    </div>
+  );
+}

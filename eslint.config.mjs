@@ -23,7 +23,7 @@ export default antfu(
   {
     settings: {
       tailwindcss: {
-        config: `${dirname(fileURLToPath(import.meta.url))}/styles/global.css`,
+        config: `${dirname(fileURLToPath(import.meta.url))}/tailwind.config.js`,
       },
     },
   },
