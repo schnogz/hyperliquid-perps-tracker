@@ -1,11 +1,11 @@
 'use client';
 
-import type { Side } from '@/app/lib/constants';
-import type { OrderbookLevel } from '@/app/lib/types';
+import type { Side } from '@/app/constants';
+import type { OrderbookLevel } from '@/app/types';
 import cx from 'classnames';
-import { memo } from 'react';
-import { BAR_COLORS } from '@/app/lib/constants';
-import { formatQty, formatUsd } from '@/app/lib/format';
+import { memo, useEffect, useRef } from 'react';
+import { DEPTH_BAR_COLORS, FLASH_THRESHOLD } from '@/app/constants';
+import { formatQty, formatUsd } from '@/app/utils';
 
 type RowProps = {
   level: OrderbookLevel;
@@ -18,13 +18,39 @@ type RowProps = {
 
 function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, onMouseEnter }: RowProps) {
   const depthPct = maxTotal > 0 ? (level.total / maxTotal) * 100 : 0;
-
-  const barColor = side === 'bid' ? BAR_COLORS.bid : BAR_COLORS.ask;
-
+  const barColor = side === 'bid' ? DEPTH_BAR_COLORS.bid : DEPTH_BAR_COLORS.ask;
   const priceColor = side === 'bid' ? 'text-ob-green' : 'text-ob-red';
+
+  const rowRef = useRef<HTMLDivElement>(null);
+  const prevSize = useRef(level.size);
+
+  useEffect(() => {
+    const prev = prevSize.current;
+    prevSize.current = level.size;
+
+    if (prev === 0 || level.size === 0) {
+      return;
+    }
+
+    const delta = Math.abs(level.size - prev) / prev;
+    if (delta < FLASH_THRESHOLD) {
+      return;
+    }
+
+    const el = rowRef.current;
+    if (!el) {
+      return;
+    }
+
+    const cls = side === 'bid' ? 'row-flash-bid' : 'row-flash-ask';
+    el.classList.remove('row-flash-bid', 'row-flash-ask');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }, [level.size, side]);
 
   return (
     <div
+      ref={rowRef}
       className={cx('relative flex cursor-default items-center px-3 py-[3px] font-mono text-[13px] leading-5', { 'opacity-60': isHighlighted === false })}
       onMouseEnter={onMouseEnter}
     >

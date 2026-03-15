@@ -40,6 +40,33 @@
   animation: price-tick-down 400ms ease-out;
 }
 
+/* Row flash on significant size change */
+@keyframes row-flash-bid {
+  0% {
+    background-color: rgba(69, 162, 106, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+@keyframes row-flash-ask {
+  0% {
+    background-color: rgba(212, 85, 83, 0.18);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.row-flash-bid {
+  animation: row-flash-bid 500ms ease-out;
+}
+
+.row-flash-ask {
+  animation: row-flash-ask 500ms ease-out;
+}
+
 /* Sleek select dropdowns */
 select.ob-select {
   appearance: none;

@@ -1,9 +1,9 @@
 'use client';
 
-import type { OrderbookData, Trade } from '@/app/lib/types';
+import type { OrderbookData, Trade } from '@/app/types';
 import cx from 'classnames';
 import { useState } from 'react';
-import { Tab } from '@/app/lib/constants';
+import { Tab } from '@/app/constants';
 import { Orders } from './Orders';
 import { Trades } from './Trades';
 

@@ -1,9 +1,9 @@
 'use client';
 
-import type { Trade } from '@/app/lib/types';
+import type { Trade } from '@/app/types';
 import cx from 'classnames';
 import { memo } from 'react';
-import { BAR_COLORS, TradeSide } from '@/app/lib/constants';
+import { DEPTH_BAR_COLORS, TradeSide } from '@/app/constants';
 
 type TradesProps = {
   trades: Trade[];
@@ -11,7 +11,7 @@ type TradesProps = {
 };
 
 function TradeRowInner({ trade }: { trade: Trade }) {
-  const barColor = trade.side === TradeSide.Buy ? BAR_COLORS.buy : BAR_COLORS.sell;
+  const barColor = trade.side === TradeSide.Buy ? DEPTH_BAR_COLORS.buy : DEPTH_BAR_COLORS.sell;
 
   return (
     <div className="flex items-center px-3 py-px font-mono text-[13px] leading-5">

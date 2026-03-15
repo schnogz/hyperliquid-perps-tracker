@@ -1,18 +1,9 @@
 'use client';
 
-import type { Trade, WsTrade } from '@/app/lib/types';
+import type { Trade, WsTrade } from '@/app/types';
 import { useEffect, useRef, useState } from 'react';
-import { Channel, TradeSide, WsSide } from '@/app/lib/constants';
-import { formatPrice } from '@/app/lib/format';
-import { createWsManager } from '@/app/lib/websocket';
-
-const DISPLAY_TRADES = 50;
-const BUFFER_SIZE = 200;
-
-function formatTime(ms: number): string {
-  const d = new Date(ms);
-  return d.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-}
+import { Channel, DISPLAY_TRADES, TRADE_BUFFER_SIZE, TradeSide, WsSide } from '@/app/constants';
+import { formatPrice, formatTradeTime, WsConnection } from '@/app/utils';
 
 export function useTrades(coin: string) {
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -20,12 +11,14 @@ export function useTrades(coin: string) {
   const logMaxRef = useRef(0);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks-extra/no-direct-set-state-in-use-effect
     setTrades([]);
     bufferRef.current = [];
     logMaxRef.current = 0;
 
-    const manager = createWsManager({
-      onMessage: (msg) => {
+    const unsubscribe = WsConnection.getInstance().subscribe(
+      { type: Channel.Trades, coin },
+      (msg) => {
         const typed = msg as { channel?: string; data?: WsTrade[] };
         if (typed.channel !== Channel.Trades || !typed.data) {
           return;
@@ -47,23 +40,20 @@ export function useTrades(coin: string) {
             sizeStr: raw.sz,
             side: raw.side === WsSide.Buy ? TradeSide.Buy : TradeSide.Sell,
             time: raw.time,
-            timeStr: formatTime(raw.time),
+            timeStr: formatTradeTime(raw.time),
             tid: raw.tid,
             barPct,
           });
         }
 
-        const merged = [...newTrades.reverse(), ...bufferRef.current].slice(0, BUFFER_SIZE);
+        const merged = [...newTrades.reverse(), ...bufferRef.current].slice(0, TRADE_BUFFER_SIZE);
         bufferRef.current = merged;
         setTrades(merged.slice(0, DISPLAY_TRADES));
       },
-    });
-
-    manager.connect();
-    manager.subscribe({ type: Channel.Trades, coin });
+    );
 
     return () => {
-      manager.close();
+      unsubscribe();
     };
   }, [coin]);
 

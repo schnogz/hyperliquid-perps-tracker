@@ -1,10 +1,10 @@
 'use client';
 
-import type { OrderbookData } from '@/app/lib/types';
+import type { OrderbookData } from '@/app/types';
 import cx from 'classnames';
 import { useCallback, useState } from 'react';
-import { GROUPINGS, Side, USDC } from '@/app/lib/constants';
-import { formatPriceAvg, formatQty, formatUsd } from '@/app/lib/format';
+import { GROUPINGS, Side, USDC } from '@/app/constants';
+import { formatPrice, formatQty, formatUsd } from '@/app/utils';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { Row } from './Row';
 import { Spread } from './Spread';
@@ -126,7 +126,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
             <>
               <span className="flex-1 text-left">
                 ≈
-                {formatPriceAvg(hoverSummary.avgPrice)}
+                {formatPrice(hoverSummary.avgPrice)}
               </span>
               <span className="flex-1 text-right">
                 {formatQty(hoverSummary.totalQty)}

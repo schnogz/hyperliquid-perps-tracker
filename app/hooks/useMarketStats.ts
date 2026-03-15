@@ -1,9 +1,8 @@
 'use client';
 
-import type { MarketStats } from '@/app/lib/types';
+import type { MarketStats } from '@/app/types';
 import { useQuery } from '@tanstack/react-query';
-
-const API_URL = 'https://api.hyperliquid.xyz/info';
+import { HYPERLIQUID_API_URL, MARKET_STATS_REFRESH_INTERVAL } from '@/app/constants';
 
 type AssetCtx = {
   markPx: string;
@@ -20,7 +19,7 @@ type MetaResponse = [
 ];
 
 async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
-  const res = await fetch(API_URL, {
+  const res = await fetch(HYPERLIQUID_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ type: 'metaAndAssetCtxs' }),
@@ -60,7 +59,7 @@ export function useMarketStats(coin: string) {
   const { data } = useQuery({
     queryKey: ['marketStats', coin],
     queryFn: () => fetchMarketStats(coin),
-    refetchInterval: 5000,
+    refetchInterval: MARKET_STATS_REFRESH_INTERVAL,
   });
 
   return data ?? null;

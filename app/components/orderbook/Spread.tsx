@@ -1,6 +1,7 @@
 import cx from 'classnames';
 import { useEffect, useRef } from 'react';
-import { formatPrice } from '@/app/lib/format';
+import { TICK_COOLDOWN } from '@/app/constants';
+import { formatPrice } from '@/app/utils';
 
 type SpreadProps = {
   spread: number;
@@ -8,8 +9,6 @@ type SpreadProps = {
   lastPrice: number | null;
   priceDirection: 'up' | 'down' | null;
 };
-
-const TICK_COOLDOWN = 400;
 
 export function Spread({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
   const spanRef = useRef<HTMLSpanElement>(null);

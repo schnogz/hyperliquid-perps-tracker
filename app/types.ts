@@ -1,4 +1,4 @@
-import type { TradeSide, WsSide } from '@/app/lib/constants';
+import type { TradeSide, WsSide } from '@/app/constants';
 
 export type WsLevel = {
   px: string;

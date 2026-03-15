@@ -1,9 +1,9 @@
 'use client';
 
-import type { MarketStats } from '@/app/lib/types';
+import type { MarketStats } from '@/app/types';
 import cx from 'classnames';
 import { useCallback, useRef } from 'react';
-import { formatPrice, formatUsd } from '@/app/lib/format';
+import { formatPrice, formatUsd } from '@/app/utils';
 
 type MarketBarProps = {
   stats: MarketStats | null;

@@ -1,5 +1,7 @@
 'use client';
 
+const SKELETON_ROWS = 50;
+
 const LoadingSkeletonRow = ({ side, index }: { side: 'ask' | 'bid'; index: number }) => {
   // Vary widths to look organic — price wider, amount/total narrower and random-ish
   const priceW = 48 + (index * 7) % 20;
@@ -38,7 +40,6 @@ const SkeletonSpread = () => {
 };
 
 export function LoadingSkeleton() {
-  const SKELETON_ROWS = 50;
   const rows = Array.from({ length: SKELETON_ROWS }, (_, i) => i);
 
   return (

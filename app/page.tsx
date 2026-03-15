@@ -1,14 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MarketBar } from '@/app/components/MarketBar';
-import { Orderbook } from '@/app/components/orderbook/Orderbook';
-import { TradingPairDropdown } from '@/app/components/TradingPairDropdown';
-import { useMarketStats } from '@/app/hooks/useMarketStats';
-import { useOrderbook } from '@/app/hooks/useOrderbook';
-import { useTrades } from '@/app/hooks/useTrades';
-import { DEFAULT_GROUPING } from '@/app/lib/constants';
-import { formatPrice } from '@/app/lib/format';
+import { MarketBar, Orderbook, TradingPairDropdown } from '@/app/components';
+import { DEFAULT_GROUPING } from '@/app/constants';
+import { useMarketStats, useOrderbook, useTrades } from '@/app/hooks';
+import { formatPrice } from '@/app/utils';
 
 export default function Page() {
   const [coin, setCoin] = useState('BTC');
@@ -42,39 +38,20 @@ export default function Page() {
   }, [lastPrice, priceDirection, coin]);
 
   return (
-    <main className="flex h-screen flex-col overflow-hidden md:flex-row">
-      {/* Mobile: header on top for all sizes */}
-      <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1 md:hidden">
+    <main className="flex h-screen flex-col overflow-hidden md:grid md:grid-cols-[1fr_minmax(0,420px)] md:grid-rows-[48px_1fr]">
+      {/* Header */}
+      <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1 md:col-start-1 md:row-start-1">
         <TradingPairDropdown value={coin} onChange={setCoin} />
         <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
       </div>
 
-      {/* Mobile: orderbook below header */}
-      <div className="min-h-0 flex-1 md:hidden">
-        <Orderbook
-          data={data}
-          coin={coin}
-          trades={trades}
-          lastPrice={lastPrice}
-          priceDirection={priceDirection}
-          grouping={grouping}
-          onGroupingChange={setGrouping}
-        />
+      {/* Chart: hidden on mobile */}
+      <div className="hidden items-center justify-center bg-ob-bg text-ob-secondary md:col-start-1 md:row-start-2 md:flex">
+        Chart
       </div>
 
-      {/* Desktop: left column (header + chart) */}
-      <div className="hidden min-w-0 flex-1 flex-col md:flex">
-        <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1">
-          <TradingPairDropdown value={coin} onChange={setCoin} />
-          <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
-        </div>
-        <div className="flex flex-1 items-center justify-center bg-ob-bg text-ob-secondary">
-          Chart
-        </div>
-      </div>
-
-      {/* Desktop: orderbook sidebar */}
-      <div className="hidden h-full w-[420px] shrink-0 border-l border-ob-border md:block">
+      {/* Orderbook: fills remaining space on mobile, sidebar on desktop */}
+      <div className="min-h-0 flex-1 overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1 md:border-l md:border-ob-border">
         <Orderbook
           data={data}
           coin={coin}
