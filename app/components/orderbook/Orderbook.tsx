@@ -9,7 +9,6 @@ import { Trades } from './Trades';
 
 type OrderbookProps = {
   data: OrderbookData | null;
-  isConnected: boolean;
   coin: string;
   trades: Trade[];
   lastPrice: number | null;
@@ -20,7 +19,7 @@ type OrderbookProps = {
 
 const TABS = [Tab.Orders, Tab.Trades] as const;
 
-export function Orderbook({ data, isConnected, coin, trades, lastPrice, priceDirection, grouping, onGroupingChange }: OrderbookProps) {
+export function Orderbook({ data, coin, trades, lastPrice, priceDirection, grouping, onGroupingChange }: OrderbookProps) {
   const [activeTab, setActiveTab] = useState<Tab>(Tab.Orders);
   const [unit, setUnit] = useState(coin);
 
@@ -48,7 +47,6 @@ export function Orderbook({ data, isConnected, coin, trades, lastPrice, priceDir
           ? (
               <Orders
                 data={data}
-                isConnected={isConnected}
                 coin={coin}
                 unit={unit}
                 setUnit={setUnit}

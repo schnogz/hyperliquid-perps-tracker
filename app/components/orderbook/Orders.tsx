@@ -5,6 +5,7 @@ import cx from 'classnames';
 import { useCallback, useState } from 'react';
 import { GROUPINGS, Side, USDC } from '@/app/lib/constants';
 import { formatPriceAvg, formatQty, formatUsd } from '@/app/lib/format';
+import { LoadingSkeleton } from './LoadingSkeleton';
 import { Row } from './Row';
 import { Spread } from './Spread';
 
@@ -12,7 +13,6 @@ type HoverState = { side: Side; index: number } | null;
 
 type OrdersProps = {
   data: OrderbookData | null;
-  isConnected: boolean;
   coin: string;
   unit: string;
   setUnit: (u: string) => void;
@@ -22,16 +22,12 @@ type OrdersProps = {
   priceDirection: 'up' | 'down' | null;
 };
 
-export function Orders({ data, isConnected, coin, unit, setUnit, grouping, onGroupingChange, lastPrice, priceDirection }: OrdersProps) {
+export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, lastPrice, priceDirection }: OrdersProps) {
   const [hover, setHover] = useState<HoverState>(null);
   const clearHover = useCallback(() => setHover(null), []);
 
   if (!data) {
-    return (
-      <div className="flex flex-1 items-center justify-center text-ob-secondary">
-        {isConnected ? 'Waiting for data...' : 'Connecting...'}
-      </div>
-    );
+    return <LoadingSkeleton />;
   }
 
   const askMaxTotal = data.asks[data.asks.length - 1]?.total ?? 0;

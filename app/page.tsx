@@ -13,7 +13,7 @@ import { formatPrice } from '@/app/lib/format';
 export default function Page() {
   const [coin, setCoin] = useState('BTC');
   const [grouping, setGrouping] = useState(DEFAULT_GROUPING);
-  const { data, isConnected } = useOrderbook(coin, grouping);
+  const { data } = useOrderbook(coin, grouping);
   const trades = useTrades(coin);
   const marketStats = useMarketStats(coin);
   const prevPriceRef = useRef<number | null>(null);
@@ -48,7 +48,7 @@ export default function Page() {
         {/* Top bar: pair selector + market stats */}
         <div className="flex shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1">
           <TradingPairDropdown value={coin} onChange={setCoin} />
-          <MarketBar stats={marketStats} />
+          <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
         </div>
 
         {/* Chart placeholder */}
@@ -61,7 +61,6 @@ export default function Page() {
       <div className="h-full w-[420px] shrink-0 border-l border-ob-border">
         <Orderbook
           data={data}
-          isConnected={isConnected}
           coin={coin}
           trades={trades}
           lastPrice={lastPrice}

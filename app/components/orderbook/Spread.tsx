@@ -1,4 +1,5 @@
 import cx from 'classnames';
+import { useEffect, useRef } from 'react';
 import { formatPrice } from '@/app/lib/format';
 
 type SpreadProps = {
@@ -8,14 +9,42 @@ type SpreadProps = {
   priceDirection: 'up' | 'down' | null;
 };
 
+const TICK_COOLDOWN = 400;
+
 export function Spread({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const prevPrice = useRef(lastPrice);
+  const lastTickAt = useRef(0);
+
+  useEffect(() => {
+    const el = spanRef.current;
+    if (!el || lastPrice === null || lastPrice === prevPrice.current) {
+      prevPrice.current = lastPrice;
+      return;
+    }
+    prevPrice.current = lastPrice;
+
+    const now = performance.now();
+    if (now - lastTickAt.current < TICK_COOLDOWN) {
+      return;
+    }
+    lastTickAt.current = now;
+
+    const cls = priceDirection === 'up' ? 'price-tick-up' : 'price-tick-down';
+    el.classList.remove('price-tick-up', 'price-tick-down');
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }, [lastPrice, priceDirection]);
+
   return (
     <div className="flex items-center justify-between border-y border-ob-border/80 bg-white/[0.01] px-3 py-2 font-mono leading-6">
-      <span className={cx('text-[18px] font-bold', {
-        'text-ob-green': priceDirection === 'up',
-        'text-ob-red': priceDirection === 'down',
-        'text-ob-primary': priceDirection === null,
-      })}
+      <span
+        ref={spanRef}
+        className={cx('inline-block origin-left rounded-sm px-1 text-[18px] font-bold', {
+          'text-ob-green': priceDirection === 'up',
+          'text-ob-red': priceDirection === 'down',
+          'text-ob-primary': priceDirection === null,
+        })}
       >
         {lastPrice !== null ? formatPrice(lastPrice) : '—'}
       </span>

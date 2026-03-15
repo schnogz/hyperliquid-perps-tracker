@@ -4,6 +4,8 @@ import { formatPrice, formatUsd } from '@/app/lib/format';
 
 type MarketBarProps = {
   stats: MarketStats | null;
+  lastPrice: number | null;
+  priceDirection: 'up' | 'down' | null;
 };
 
 const StatLine = ({ label, value, color }: { label: string; value: string; color?: string }) => {
@@ -15,16 +17,22 @@ const StatLine = ({ label, value, color }: { label: string; value: string; color
   );
 };
 
-export function MarketBar({ stats }: MarketBarProps) {
+export function MarketBar({ stats, lastPrice, priceDirection }: MarketBarProps) {
   if (!stats) {
     return null;
   }
 
+  const priceColor = priceDirection === 'up' ? 'text-ob-green' : priceDirection === 'down' ? 'text-ob-red' : 'text-ob-primary';
   const changeColor = stats.dayChange >= 0 ? 'text-ob-green' : 'text-ob-red';
   const changeSign = stats.dayChange >= 0 ? '+' : '';
 
   return (
     <div className="flex items-center gap-5 overflow-x-auto px-3 py-1.5">
+      {/* Leverage badge */}
+      <div className="rounded bg-ob-green/20 px-2 py-0.5 text-xs font-semibold text-ob-green">
+        40x
+      </div>
+      <StatLine label="Price" value={lastPrice !== null ? formatPrice(lastPrice) : '—'} color={priceColor} />
       <StatLine label="Mark" value={formatPrice(stats.markPx)} />
       <StatLine label="Oracle" value={formatPrice(stats.oraclePx)} />
       <StatLine

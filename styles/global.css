@@ -13,6 +13,33 @@
   transition: width 150ms ease-out;
 }
 
+/* Price tick animation */
+@keyframes price-tick-up {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes price-tick-down {
+  0% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.price-tick-up {
+  animation: price-tick-up 400ms ease-out;
+}
+
+.price-tick-down {
+  animation: price-tick-down 400ms ease-out;
+}
+
 /* Sleek select dropdowns */
 select.ob-select {
   appearance: none;
