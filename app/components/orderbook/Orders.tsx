@@ -164,7 +164,7 @@ export function Orders({ data, isConnected, coin, unit, setUnit, grouping, onGro
 
       {/* Asks (reversed so lowest ask is at bottom, near spread) */}
       <div
-        className="flex min-h-0 flex-1 flex-col justify-end gap-0.5"
+        className="flex min-h-0 flex-1 flex-col justify-end gap-0.5 overflow-hidden"
         onMouseLeave={clearHover}
       >
         {asksReversed.map((level, i) => {
@@ -193,7 +193,7 @@ export function Orders({ data, isConnected, coin, unit, setUnit, grouping, onGro
 
       {/* Bids */}
       <div
-        className="flex min-h-0 flex-1 flex-col gap-0.5"
+        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden"
         onMouseLeave={clearHover}
       >
         {data.bids.map((level, i) => {

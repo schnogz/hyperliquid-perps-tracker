@@ -6,11 +6,11 @@ import { Channel, groupingToWsParams } from '@/app/lib/constants';
 import { formatPrice } from '@/app/lib/format';
 import { createWsManager } from '@/app/lib/websocket';
 
-const ROWS = 12;
+const MAX_ROWS = 50;
 
 function buildLevels(raw: { px: string; sz: string; n: number }[]): OrderbookLevel[] {
   const levels: OrderbookLevel[] = [];
-  for (let i = 0; i < Math.min(raw.length, ROWS); i++) {
+  for (let i = 0; i < Math.min(raw.length, MAX_ROWS); i++) {
     const entry = raw[i]!;
     const price = Number.parseFloat(entry.px);
     const size = Number.parseFloat(entry.sz);
