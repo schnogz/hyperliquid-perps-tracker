@@ -92,6 +92,7 @@ export function useOrderbook(coin: string, grouping: number) {
 
   // Main WS connection for book data
   useEffect(() => {
+    setData(null);
     latestRef.current = null;
 
     const flush = () => {

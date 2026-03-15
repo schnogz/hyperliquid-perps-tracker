@@ -1,5 +1,8 @@
+'use client';
+
 import type { MarketStats } from '@/app/lib/types';
 import cx from 'classnames';
+import { useCallback, useRef } from 'react';
 import { formatPrice, formatUsd } from '@/app/lib/format';
 
 type MarketBarProps = {
@@ -8,16 +11,72 @@ type MarketBarProps = {
   priceDirection: 'up' | 'down' | null;
 };
 
-const StatLine = ({ label, value, color }: { label: string; value: string; color?: string }) => {
+function StatLine({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex shrink-0 flex-col gap-0.5">
       <span className="text-[10px] text-ob-secondary">{label}</span>
-      <span className={cx('text-[12px] font-medium', color ?? 'text-ob-primary')}>{value}</span>
+      <span className={cx('whitespace-nowrap text-[12px] font-medium', color ?? 'text-ob-primary')}>{value}</span>
     </div>
   );
-};
+}
+
+// Gap in px matching gap-5 (20px)
+const GAP = 20;
 
 export function MarketBar({ stats, lastPrice, priceDirection }: MarketBarProps) {
+  const visibleRef = useRef(7);
+  const roRef = useRef<ResizeObserver | null>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+
+  const outerRef = useCallback((el: HTMLDivElement | null) => {
+    if (roRef.current) {
+      roRef.current.disconnect();
+      roRef.current = null;
+    }
+    if (!el) {
+      return;
+    }
+
+    const measure = () => {
+      const inner = innerRef.current;
+      if (!inner) {
+        return;
+      }
+
+      const children = Array.from(inner.children) as HTMLElement[];
+
+      // Show all children so we can measure their natural widths
+      for (const c of children) {
+        c.style.display = '';
+      }
+
+      const available = el.clientWidth;
+      let used = 0;
+      let count = 0;
+
+      for (const child of children) {
+        const w = child.offsetWidth;
+        const needed = count > 0 ? GAP + w : w;
+        if (used + needed > available) {
+          break;
+        }
+        used += needed;
+        count++;
+      }
+
+      // Hide overflow items
+      const final = Math.max(1, count);
+      for (let i = 0; i < children.length; i++) {
+        children[i]!.style.display = i >= final ? 'none' : '';
+      }
+      visibleRef.current = final;
+    };
+
+    measure();
+    roRef.current = new ResizeObserver(measure);
+    roRef.current.observe(el);
+  }, []);
+
   if (!stats) {
     return null;
   }
@@ -27,21 +86,15 @@ export function MarketBar({ stats, lastPrice, priceDirection }: MarketBarProps) 
   const changeSign = stats.dayChange >= 0 ? '+' : '';
 
   return (
-    <div className="flex items-center gap-5 overflow-x-auto px-3 py-1.5">
-      {/* Leverage badge */}
-      <div className="rounded bg-ob-green/20 px-2 py-0.5 text-xs font-semibold text-ob-green">
-        40x
+    <div ref={outerRef} className="min-w-0 flex-1 overflow-hidden px-3 py-1.5">
+      <div ref={innerRef} className="flex items-center gap-5">
+        <StatLine label="Price" value={lastPrice !== null ? formatPrice(lastPrice) : '—'} color={priceColor} />
+        <StatLine label="24h Change" value={`${changeSign}${formatPrice(Math.round(stats.dayChange))}/${changeSign}${stats.dayChangePct.toFixed(2)}%`} color={changeColor} />
+        <StatLine label="Mark" value={formatPrice(stats.markPx)} />
+        <StatLine label="Funding" value={`${stats.funding >= 0 ? '+' : ''}${stats.funding.toFixed(4)}%`} color={stats.funding <= 0 ? 'text-ob-green' : 'text-ob-red'} />
+        <StatLine label="24h Volume" value={`$${formatUsd(stats.dayNtlVlm)}`} />
+        <StatLine label="Open Interest" value={`$${formatUsd(stats.openInterest)}`} />
       </div>
-      <StatLine label="Price" value={lastPrice !== null ? formatPrice(lastPrice) : '—'} color={priceColor} />
-      <StatLine label="Mark" value={formatPrice(stats.markPx)} />
-      <StatLine label="Oracle" value={formatPrice(stats.oraclePx)} />
-      <StatLine
-        label="24h Change"
-        value={`${changeSign}${formatPrice(Math.round(stats.dayChange))} / ${changeSign}${stats.dayChangePct.toFixed(2)}%`}
-        color={changeColor}
-      />
-      <StatLine label="24h Volume" value={`$${formatUsd(stats.dayNtlVlm)}`} />
-      <StatLine label="Open Interest" value={`$${formatUsd(stats.openInterest)}`} />
     </div>
   );
 }

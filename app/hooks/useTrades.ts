@@ -20,6 +20,7 @@ export function useTrades(coin: string) {
   const logMaxRef = useRef(0);
 
   useEffect(() => {
+    setTrades([]);
     bufferRef.current = [];
     logMaxRef.current = 0;
 

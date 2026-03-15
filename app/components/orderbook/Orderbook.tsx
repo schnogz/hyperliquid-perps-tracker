@@ -26,15 +26,15 @@ export function Orderbook({ data, coin, trades, lastPrice, priceDirection, group
   return (
     <div className="flex size-full flex-col overflow-hidden bg-ob-bg">
       {/* Tabs */}
-      <div className="flex border-b border-ob-border">
+      <div className="flex h-12 shrink-0 items-stretch border-b border-ob-border">
         {TABS.map(tab => (
           <button
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={cx('flex-1 py-3 text-center text-sm font-medium transition-colors', {
-              'border-b-2 border-ob-red text-white': activeTab === tab,
-              'text-ob-secondary hover:text-ob-primary': activeTab !== tab,
+            className={cx('relative flex flex-1 items-center justify-center text-sm font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-colors', {
+              'text-white after:bg-blue-500': activeTab === tab,
+              'text-ob-secondary after:bg-transparent hover:text-ob-primary': activeTab !== tab,
             })}
           >
             {tab}

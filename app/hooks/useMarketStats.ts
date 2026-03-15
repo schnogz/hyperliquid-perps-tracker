@@ -1,10 +1,9 @@
 'use client';
 
 import type { MarketStats } from '@/app/lib/types';
-import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 const API_URL = 'https://api.hyperliquid.xyz/info';
-const POLL_INTERVAL = 5000;
 
 type AssetCtx = {
   markPx: string;
@@ -20,66 +19,49 @@ type MetaResponse = [
   AssetCtx[],
 ];
 
+async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'metaAndAssetCtxs' }),
+  });
+  const data = await res.json() as MetaResponse;
+
+  const [meta, ctxs] = data;
+  const idx = meta.universe.findIndex(u => u.name === coin);
+  if (idx === -1) {
+    return null;
+  }
+
+  const ctx = ctxs[idx];
+  if (!ctx) {
+    return null;
+  }
+
+  const markPx = Number.parseFloat(ctx.markPx);
+  const oraclePx = Number.parseFloat(ctx.oraclePx);
+  const prevDayPx = Number.parseFloat(ctx.prevDayPx);
+  const dayChange = markPx - prevDayPx;
+  const dayChangePct = prevDayPx > 0 ? (dayChange / prevDayPx) * 100 : 0;
+
+  return {
+    markPx,
+    oraclePx,
+    prevDayPx,
+    dayChange,
+    dayChangePct,
+    dayNtlVlm: Number.parseFloat(ctx.dayNtlVlm),
+    openInterest: Number.parseFloat(ctx.openInterest) * markPx,
+    funding: Number.parseFloat(ctx.funding) * 100,
+  };
+}
+
 export function useMarketStats(coin: string) {
-  const [stats, setStats] = useState<MarketStats | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { data } = useQuery({
+    queryKey: ['marketStats', coin],
+    queryFn: () => fetchMarketStats(coin),
+    refetchInterval: 5000,
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchStats() {
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'metaAndAssetCtxs' }),
-        });
-        const data = await res.json() as MetaResponse;
-        if (cancelled) {
-          return;
-        }
-
-        const [meta, ctxs] = data;
-        const idx = meta.universe.findIndex(u => u.name === coin);
-        if (idx === -1) {
-          return;
-        }
-
-        const ctx = ctxs[idx];
-        if (!ctx) {
-          return;
-        }
-        const markPx = Number.parseFloat(ctx.markPx);
-        const oraclePx = Number.parseFloat(ctx.oraclePx);
-        const prevDayPx = Number.parseFloat(ctx.prevDayPx);
-        const dayChange = markPx - prevDayPx;
-        const dayChangePct = prevDayPx > 0 ? (dayChange / prevDayPx) * 100 : 0;
-
-        setStats({
-          markPx,
-          oraclePx,
-          prevDayPx,
-          dayChange,
-          dayChangePct,
-          dayNtlVlm: Number.parseFloat(ctx.dayNtlVlm),
-          openInterest: Number.parseFloat(ctx.openInterest) * markPx,
-          funding: Number.parseFloat(ctx.funding) * 100,
-        });
-      } catch {
-        // silently retry on next interval
-      }
-    }
-
-    fetchStats();
-    timerRef.current = setInterval(fetchStats, POLL_INTERVAL);
-
-    return () => {
-      cancelled = true;
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-      }
-    };
-  }, [coin]);
-
-  return stats;
+  return data ?? null;
 }

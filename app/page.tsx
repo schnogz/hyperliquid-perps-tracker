@@ -42,23 +42,39 @@ export default function Page() {
   }, [lastPrice, priceDirection, coin]);
 
   return (
-    <main className="flex h-screen overflow-hidden">
-      {/* Left: top bar + chart */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar: pair selector + market stats */}
-        <div className="flex shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1">
+    <main className="flex h-screen flex-col overflow-hidden md:flex-row">
+      {/* Mobile: header on top for all sizes */}
+      <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1 md:hidden">
+        <TradingPairDropdown value={coin} onChange={setCoin} />
+        <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
+      </div>
+
+      {/* Mobile: orderbook below header */}
+      <div className="min-h-0 flex-1 md:hidden">
+        <Orderbook
+          data={data}
+          coin={coin}
+          trades={trades}
+          lastPrice={lastPrice}
+          priceDirection={priceDirection}
+          grouping={grouping}
+          onGroupingChange={setGrouping}
+        />
+      </div>
+
+      {/* Desktop: left column (header + chart) */}
+      <div className="hidden min-w-0 flex-1 flex-col md:flex">
+        <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1">
           <TradingPairDropdown value={coin} onChange={setCoin} />
           <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
         </div>
-
-        {/* Chart placeholder */}
         <div className="flex flex-1 items-center justify-center bg-ob-bg text-ob-secondary">
           Chart
         </div>
       </div>
 
-      {/* Orderbook: full window height */}
-      <div className="h-full w-[420px] shrink-0 border-l border-ob-border">
+      {/* Desktop: orderbook sidebar */}
+      <div className="hidden h-full w-[420px] shrink-0 border-l border-ob-border md:block">
         <Orderbook
           data={data}
           coin={coin}

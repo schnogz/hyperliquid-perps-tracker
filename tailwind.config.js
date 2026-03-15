@@ -12,7 +12,7 @@ export default {
           'surface': '#1e2028',
           'border': '#2c2e36',
           'primary': '#b8bcc4',
-          'secondary': '#5c6370',
+          'secondary': '#6e7785',
           'green': '#45a26a',
           'red': '#d45553',
         },
