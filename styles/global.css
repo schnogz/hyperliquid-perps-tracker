@@ -14,7 +14,7 @@
 }
 
 /* Price tick animation */
-@keyframes price-tick-up {
+@keyframes price-tick {
   0% {
     transform: scale(1.07);
   }
@@ -23,21 +23,8 @@
   }
 }
 
-@keyframes price-tick-down {
-  0% {
-    transform: scale(1.07);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.price-tick-up {
-  animation: price-tick-up 400ms ease-out;
-}
-
-.price-tick-down {
-  animation: price-tick-down 400ms ease-out;
+.price-tick {
+  animation: price-tick 400ms ease-out;
 }
 
 /* Row flash on significant size change */
@@ -65,28 +52,4 @@
 
 .row-flash-ask {
   animation: row-flash-ask 500ms ease-out;
-}
-
-/* Sleek select dropdowns */
-select.ob-select {
-  appearance: none;
-  cursor: pointer;
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    background-color 200ms ease;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23848e9c' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 6px center;
-  padding-right: 22px;
-}
-
-select.ob-select:hover {
-  border-color: rgba(132, 142, 156, 0.5);
-  background-color: rgba(42, 46, 57, 0.6);
-}
-
-select.ob-select:focus {
-  border-color: rgba(132, 142, 156, 0.7);
-  box-shadow: 0 0 0 1px rgba(132, 142, 156, 0.2);
 }

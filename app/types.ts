@@ -46,8 +46,6 @@ export type Trade = {
 
 export type MarketStats = {
   markPx: number;
-  oraclePx: number;
-  prevDayPx: number;
   dayChange: number;
   dayChangePct: number;
   dayNtlVlm: number;

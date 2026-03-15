@@ -5,7 +5,7 @@ import cx from 'classnames';
 import { useCallback, useRef } from 'react';
 import { formatPrice, formatUsd } from '@/app/utils';
 
-type MarketBarProps = {
+type MarketHeaderProps = {
   stats: MarketStats | null;
   lastPrice: number | null;
   priceDirection: 'up' | 'down' | null;
@@ -23,7 +23,7 @@ function StatLine({ label, value, color }: { label: string; value: string; color
 // Gap in px matching gap-5 (20px)
 const GAP = 20;
 
-export function MarketBar({ stats, lastPrice, priceDirection }: MarketBarProps) {
+export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderProps) {
   const visibleRef = useRef(7);
   const roRef = useRef<ResizeObserver | null>(null);
   const innerRef = useRef<HTMLDivElement>(null);

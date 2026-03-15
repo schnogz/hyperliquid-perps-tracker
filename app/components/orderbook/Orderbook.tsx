@@ -2,7 +2,7 @@
 
 import type { OrderbookData, Trade } from '@/app/types';
 import cx from 'classnames';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Tab } from '@/app/constants';
 import { Orders } from './Orders';
 import { Trades } from './Trades';
@@ -22,6 +22,12 @@ const TABS = [Tab.Orders, Tab.Trades] as const;
 export function Orderbook({ data, coin, trades, lastPrice, priceDirection, grouping, onGroupingChange }: OrderbookProps) {
   const [activeTab, setActiveTab] = useState<Tab>(Tab.Orders);
   const [unit, setUnit] = useState(coin);
+
+  // Reset unit when the active coin changes
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks-extra/no-direct-set-state-in-use-effect
+    setUnit(coin);
+  }, [coin]);
 
   return (
     <div className="flex size-full flex-col overflow-hidden bg-ob-bg">

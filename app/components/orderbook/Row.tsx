@@ -13,10 +13,10 @@ type RowProps = {
   side: Side;
   isUsdc: boolean;
   isHighlighted?: boolean;
-  onMouseEnter?: () => void;
+  index: number;
 };
 
-function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, onMouseEnter }: RowProps) {
+function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, index }: RowProps) {
   const depthPct = maxTotal > 0 ? (level.total / maxTotal) * 100 : 0;
   const barColor = side === 'bid' ? DEPTH_BAR_COLORS.bid : DEPTH_BAR_COLORS.ask;
   const priceColor = side === 'bid' ? 'text-ob-green' : 'text-ob-red';
@@ -51,8 +51,8 @@ function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, onMouseEnter }
   return (
     <div
       ref={rowRef}
+      data-index={index}
       className={cx('relative flex cursor-default items-center px-3 py-[3px] font-mono text-[13px] leading-5', { 'opacity-60': isHighlighted === false })}
-      onMouseEnter={onMouseEnter}
     >
       {isHighlighted === true && (
         <div className="absolute inset-0 bg-white/[0.03]" />
@@ -81,4 +81,5 @@ export const Row = memo(RowInner, (prev, next) =>
   && prev.level.count === next.level.count
   && prev.maxTotal === next.maxTotal
   && prev.isUsdc === next.isUsdc
-  && prev.isHighlighted === next.isHighlighted);
+  && prev.isHighlighted === next.isHighlighted
+  && prev.index === next.index);

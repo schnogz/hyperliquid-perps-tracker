@@ -47,7 +47,7 @@ function processBook(data: WsBookData): OrderbookData {
   const spread = bestAsk - bestBid;
   const spreadPct = bestAsk > 0 ? (spread / bestAsk) * 100 : 0;
 
-  return { bids, asks, spread, spreadPct, time: data.time };
+  return { bids, asks: asks.reverse(), spread, spreadPct, time: data.time };
 }
 
 export function useOrderbook(coin: string, grouping: number) {

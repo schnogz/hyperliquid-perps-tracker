@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { MarketBar, Orderbook, TradingPairDropdown } from '@/app/components';
+import { MarketHeader, Orderbook, TradingPairDropdown } from '@/app/components';
 import { DEFAULT_GROUPING } from '@/app/constants';
 import { useMarketStats, useOrderbook, useTrades } from '@/app/hooks';
 import { formatPrice } from '@/app/utils';
@@ -42,7 +42,7 @@ export default function Page() {
       {/* Header */}
       <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1 md:col-start-1 md:row-start-1">
         <TradingPairDropdown value={coin} onChange={setCoin} />
-        <MarketBar stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
+        <MarketHeader stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
       </div>
 
       {/* Chart: hidden on mobile */}

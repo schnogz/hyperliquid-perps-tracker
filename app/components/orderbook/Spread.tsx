@@ -29,10 +29,9 @@ export function Spread({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
     }
     lastTickAt.current = now;
 
-    const cls = priceDirection === 'up' ? 'price-tick-up' : 'price-tick-down';
-    el.classList.remove('price-tick-up', 'price-tick-down');
+    el.classList.remove('price-tick');
     void el.offsetWidth;
-    el.classList.add(cls);
+    el.classList.add('price-tick');
   }, [lastPrice, priceDirection]);
 
   return (

@@ -38,15 +38,12 @@ async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
   }
 
   const markPx = Number.parseFloat(ctx.markPx);
-  const oraclePx = Number.parseFloat(ctx.oraclePx);
   const prevDayPx = Number.parseFloat(ctx.prevDayPx);
   const dayChange = markPx - prevDayPx;
   const dayChangePct = prevDayPx > 0 ? (dayChange / prevDayPx) * 100 : 0;
 
   return {
     markPx,
-    oraclePx,
-    prevDayPx,
     dayChange,
     dayChangePct,
     dayNtlVlm: Number.parseFloat(ctx.dayNtlVlm),

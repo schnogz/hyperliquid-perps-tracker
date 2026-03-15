@@ -26,14 +26,27 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
   const [hover, setHover] = useState<HoverState>(null);
   const clearHover = useCallback(() => setHover(null), []);
 
+  const handleAskHover = useCallback((e: React.MouseEvent | React.FocusEvent) => {
+    const idx = (e.target as HTMLElement).closest<HTMLElement>('[data-index]')?.dataset.index;
+    if (idx != null) {
+      setHover({ side: Side.Ask, index: Number(idx) });
+    }
+  }, []);
+
+  const handleBidHover = useCallback((e: React.MouseEvent | React.FocusEvent) => {
+    const idx = (e.target as HTMLElement).closest<HTMLElement>('[data-index]')?.dataset.index;
+    if (idx != null) {
+      setHover({ side: Side.Bid, index: Number(idx) });
+    }
+  }, []);
+
   if (!data) {
     return <LoadingSkeleton />;
   }
 
-  const askMaxTotal = data.asks[data.asks.length - 1]?.total ?? 0;
+  const askMaxTotal = data.asks[0]?.total ?? 0;
   const bidMaxTotal = data.bids[data.bids.length - 1]?.total ?? 0;
   const maxTotal = Math.max(askMaxTotal, bidMaxTotal);
-  const asksReversed = [...data.asks].reverse();
   const isUsdc = unit === USDC;
   const sizeLabel = unit;
 
@@ -41,8 +54,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
   let hoverSummary: { side: Side; avgPrice: number; totalQty: number; totalUsdc: number } | null = null;
   if (hover) {
     if (hover.side === Side.Ask) {
-      const origIdx = data.asks.length - 1 - hover.index;
-      const level = data.asks[origIdx];
+      const level = data.asks[hover.index];
       if (level) {
         hoverSummary = {
           side: Side.Ask,
@@ -161,9 +173,11 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
       {/* Asks (reversed so lowest ask is at bottom, near spread) */}
       <div
         className="flex min-h-0 flex-1 flex-col justify-end gap-0.5 overflow-hidden"
+        onMouseOver={handleAskHover}
+        onFocus={handleAskHover}
         onMouseLeave={clearHover}
       >
-        {asksReversed.map((level, i) => {
+        {data.asks.map((level, i) => {
           const highlighted = hover ? (hover.side === Side.Ask && i >= hover.index) : undefined;
           return (
             <Row
@@ -173,7 +187,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
               side={Side.Ask}
               isUsdc={isUsdc}
               isHighlighted={highlighted}
-              onMouseEnter={() => setHover({ side: Side.Ask, index: i })}
+              index={i}
             />
           );
         })}
@@ -190,6 +204,8 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
       {/* Bids */}
       <div
         className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden"
+        onMouseOver={handleBidHover}
+        onFocus={handleBidHover}
         onMouseLeave={clearHover}
       >
         {data.bids.map((level, i) => {
@@ -202,7 +218,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
               side={Side.Bid}
               isUsdc={isUsdc}
               isHighlighted={highlighted}
-              onMouseEnter={() => setHover({ side: Side.Bid, index: i })}
+              index={i}
             />
           );
         })}
