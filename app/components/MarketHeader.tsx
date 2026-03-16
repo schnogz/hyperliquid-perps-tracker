@@ -14,14 +14,13 @@ type MarketHeaderProps = {
 function StatLine({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div className="flex shrink-0 flex-col gap-0.5">
-      <span className="text-[10px] text-ob-secondary">{label}</span>
-      <span className={cx('whitespace-nowrap text-[12px] font-medium', color ?? 'text-ob-primary')}>{value}</span>
+      <span className="text-[11px] text-ob-secondary">{label}</span>
+      <span className={cx('whitespace-nowrap text-[14px] font-semibold', color ?? 'text-ob-primary')}>{value}</span>
     </div>
   );
 }
 
-// Gap in px matching gap-5 (20px)
-const GAP = 20;
+const STATS_GAP = 28; // 28px between each stat
 
 export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderProps) {
   const visibleRef = useRef(7);
@@ -58,7 +57,7 @@ export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderP
 
       for (const child of children) {
         const w = child.offsetWidth;
-        const needed = count > 0 ? GAP + w : w;
+        const needed = count > 0 ? STATS_GAP + w : w;
         if (used + needed > available) {
           break;
         }
@@ -89,7 +88,7 @@ export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderP
 
   return (
     <div ref={outerRef} className="min-w-0 flex-1 overflow-hidden px-3 py-1.5">
-      <div ref={innerRef} className="flex items-center gap-5">
+      <div ref={innerRef} className="flex items-center gap-7">
         <StatLine label="Price" value={lastPrice !== null ? formatPrice(lastPrice) : '—'} color={priceColor} />
         <StatLine label="24h Change" value={`${changeSign}${formatPrice(Math.round(stats.dayChange))}/${changeSign}${stats.dayChangePct.toFixed(2)}%`} color={changeColor} />
         <StatLine label="Mark" value={formatPrice(stats.markPx)} />
