@@ -2,7 +2,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Channel, TradeSide, WsSide } from '../../constants';
-import { useTrades } from './index';
+import { useTrades } from './useTrades';
 
 // capture the handler passed to subscribe so we can simulate WS messages
 let capturedHandler: ((data: unknown) => void) | null = null;

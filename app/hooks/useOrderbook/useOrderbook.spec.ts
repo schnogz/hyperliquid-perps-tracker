@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildLevels, groupingToWsParams, processBook } from './index';
+import { buildLevels, groupingToWsParams, processBook } from './useOrderbook';
 
 describe('groupingToWsParams', () => {
   it('returns full digits for step=1', () => {

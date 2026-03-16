@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchMarketStats } from './index';
+import { fetchMarketStats } from './useMarketStats';
 
 const mockResponse = [
   { universe: [{ name: 'BTC' }, { name: 'ETH' }, { name: 'SOL' }] },

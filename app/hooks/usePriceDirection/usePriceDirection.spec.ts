@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { usePriceDirection } from './index';
+import { usePriceDirection } from './usePriceDirection';
 
 describe('usePriceDirection', () => {
   it('returns null initially', () => {
