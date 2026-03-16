@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "6.7.3",
+    "@commitlint/config-conventional": "20.5.0",
     "@commitlint/types": "20.4.4",
     "@eslint-react/eslint-plugin": "2.5.1",
     "@next/eslint-plugin-next": "16.1.6",
@@ -36,6 +37,7 @@
     "@vitejs/plugin-react": "5.1.4",
     "@vitest/browser": "4.0.18",
     "autoprefixer": "10.4.27",
+    "commitlint": "20.5.0",
     "eslint": "9.39.2",
     "eslint-plugin-format": "1.2.0",
     "eslint-plugin-jsx-a11y": "6.10.2",
