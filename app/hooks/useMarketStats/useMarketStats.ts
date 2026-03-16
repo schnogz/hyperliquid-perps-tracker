@@ -18,7 +18,7 @@ type MetaResponse = [
   AssetCtx[],
 ];
 
-async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
+export async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
   const res = await fetch(HYPERLIQUID_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

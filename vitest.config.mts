@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tsconfigPaths()],
   test: {
     coverage: {
-      include: ['src/**/*'],
+      include: ['app/**/*'],
     },
     environment: 'node',
     reporters: [
