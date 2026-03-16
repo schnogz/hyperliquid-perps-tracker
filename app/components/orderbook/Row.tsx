@@ -17,6 +17,7 @@ type RowProps = {
 };
 
 function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, index }: RowProps) {
+  // Depth bar width as % of the largest cumulative total across both sides
   const depthPct = maxTotal > 0 ? (level.total / maxTotal) * 100 : 0;
   const barColor = side === 'bid' ? DEPTH_BAR_COLORS.bid : DEPTH_BAR_COLORS.ask;
   const priceColor = side === 'bid' ? 'text-ob-green' : 'text-ob-red';
@@ -32,6 +33,7 @@ function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, index }: RowPr
       return;
     }
 
+    // flash row when the size change exceeds FLASH_THRESHOLD (e.g. 50%)
     const delta = Math.abs(level.size - prev) / prev;
     if (delta < FLASH_THRESHOLD) {
       return;
@@ -42,6 +44,9 @@ function RowInner({ level, maxTotal, side, isUsdc, isHighlighted, index }: RowPr
       return;
     }
 
+    // Remove then re-add the class to restart the CSS animation.
+    // The void offsetWidth forces a reflow between remove/add so the
+    // browser treats it as a new animation rather than a no-op.
     const cls = side === 'bid' ? 'row-flash-bid' : 'row-flash-ask';
     el.classList.remove('row-flash-bid', 'row-flash-ask');
     void el.offsetWidth;

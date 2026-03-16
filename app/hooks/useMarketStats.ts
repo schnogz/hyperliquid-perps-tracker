@@ -26,6 +26,8 @@ async function fetchMarketStats(coin: string): Promise<MarketStats | null> {
   });
   const data = await res.json() as MetaResponse;
 
+  // since response is a tuple: [metadata with asset names, array of per-asset contexts],
+  // find the coin's index in the universe to look up its context
   const [meta, ctxs] = data;
   const idx = meta.universe.findIndex(u => u.name === coin);
   if (idx === -1) {

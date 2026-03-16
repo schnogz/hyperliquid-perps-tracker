@@ -1,6 +1,6 @@
 import cx from 'classnames';
 import { useEffect, useRef } from 'react';
-import { TICK_COOLDOWN } from '@/app/constants';
+import { PRICE_TICK_COOLDOWN } from '@/app/constants';
 import { formatPrice } from '@/app/utils';
 
 type SpreadProps = {
@@ -10,7 +10,7 @@ type SpreadProps = {
   priceDirection: 'up' | 'down' | null;
 };
 
-export function Spread({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
+export function SpreadRow({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
   const spanRef = useRef<HTMLSpanElement>(null);
   const prevPrice = useRef(lastPrice);
   const lastTickAt = useRef(0);
@@ -23,12 +23,15 @@ export function Spread({ spreadPct, lastPrice, priceDirection }: SpreadProps) {
     }
     prevPrice.current = lastPrice;
 
+    // Throttle: skip animation if the last tick was too recent (prevents
+    // strobing during high-frequency price changes)
     const now = performance.now();
-    if (now - lastTickAt.current < TICK_COOLDOWN) {
+    if (now - lastTickAt.current < PRICE_TICK_COOLDOWN) {
       return;
     }
     lastTickAt.current = now;
 
+    // Restart CSS scale animation (reflow trick — same pattern as Row flash)
     el.classList.remove('price-tick');
     void el.offsetWidth;
     el.classList.add('price-tick');

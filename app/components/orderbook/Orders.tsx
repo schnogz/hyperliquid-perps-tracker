@@ -7,7 +7,7 @@ import { GROUPINGS, Side, USDC } from '@/app/constants';
 import { formatPrice, formatQty, formatUsd } from '@/app/utils';
 import { LoadingSkeleton } from './LoadingSkeleton';
 import { Row } from './Row';
-import { Spread } from './Spread';
+import { SpreadRow } from './SpreadRow';
 
 type HoverState = { side: Side; index: number } | null;
 
@@ -15,17 +15,19 @@ type OrdersProps = {
   data: OrderbookData | null;
   coin: string;
   unit: string;
-  setUnit: (u: string) => void;
+  onUnitChange: (u: string) => void;
   grouping: number;
   onGroupingChange: (n: number) => void;
   lastPrice: number | null;
   priceDirection: 'up' | 'down' | null;
 };
 
-export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, lastPrice, priceDirection }: OrdersProps) {
+export function Orders({ data, coin, unit, onUnitChange, grouping, onGroupingChange, lastPrice, priceDirection }: OrdersProps) {
   const [hover, setHover] = useState<HoverState>(null);
   const clearHover = useCallback(() => setHover(null), []);
 
+  // Event delegation: a single handler on the container reads the row's
+  // data-index attribute instead of attaching a callback to each Row.
   const handleAskHover = useCallback((e: React.MouseEvent | React.FocusEvent) => {
     const idx = (e.target as HTMLElement).closest<HTMLElement>('[data-index]')?.dataset.index;
     if (idx != null) {
@@ -44,13 +46,17 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
     return <LoadingSkeleton />;
   }
 
+  // Asks are pre-reversed (index 0 = highest cumulative), bids are natural
+  // order (last = highest cumulative). Use the larger of the two so depth
+  // bars are normalized across both sides.
   const askMaxTotal = data.asks[0]?.total ?? 0;
   const bidMaxTotal = data.bids[data.bids.length - 1]?.total ?? 0;
   const maxTotal = Math.max(askMaxTotal, bidMaxTotal);
   const isUsdc = unit === USDC;
   const sizeLabel = unit;
 
-  // Compute hover summary
+  // When hovering a row, compute the cumulative summary (avg price, total qty,
+  // total USD) from the spread up to that row. Shown in the toolbar overlay.
   let hoverSummary: { side: Side; avgPrice: number; totalQty: number; totalUsdc: number } | null = null;
   if (hover) {
     if (hover.side === Side.Ask) {
@@ -107,7 +113,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
           <div className="flex overflow-hidden rounded border border-ob-border text-[11px] font-medium">
             <button
               type="button"
-              onClick={() => setUnit(coin)}
+              onClick={() => onUnitChange(coin)}
               className={cx('px-2 py-0.5 transition-colors', {
                 'bg-ob-surface text-white': unit !== USDC,
                 'text-ob-secondary hover:text-ob-primary': unit === USDC,
@@ -117,7 +123,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
             </button>
             <button
               type="button"
-              onClick={() => setUnit(USDC)}
+              onClick={() => onUnitChange(USDC)}
               className={cx('px-2 py-0.5 transition-colors', {
                 'bg-ob-surface text-white': unit === USDC,
                 'text-ob-secondary hover:text-ob-primary': unit !== USDC,
@@ -194,7 +200,7 @@ export function Orders({ data, coin, unit, setUnit, grouping, onGroupingChange, 
       </div>
 
       {/* Spread */}
-      <Spread
+      <SpreadRow
         spread={data.spread}
         spreadPct={data.spreadPct}
         lastPrice={lastPrice}

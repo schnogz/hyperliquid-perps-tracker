@@ -28,6 +28,8 @@ export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderP
   const roRef = useRef<ResizeObserver | null>(null);
   const innerRef = useRef<HTMLDivElement>(null);
 
+  // measures stat items against available width, hiding overflow items via display:none.
+  // NOTE: direct DOM mutation instead of React state to avoid re-render loops during ResizeObserver.
   const outerRef = useCallback((el: HTMLDivElement | null) => {
     if (roRef.current) {
       roRef.current.disconnect();
@@ -45,7 +47,7 @@ export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderP
 
       const children = Array.from(inner.children) as HTMLElement[];
 
-      // Show all children so we can measure their natural widths
+      // show all children so we can measure their natural widths
       for (const c of children) {
         c.style.display = '';
       }
@@ -64,7 +66,7 @@ export function MarketHeader({ stats, lastPrice, priceDirection }: MarketHeaderP
         count++;
       }
 
-      // Hide overflow items
+      // hide overflow items
       const final = Math.max(1, count);
       for (let i = 0; i < children.length; i++) {
         children[i]!.style.display = i >= final ? 'none' : '';

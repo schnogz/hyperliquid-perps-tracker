@@ -24,7 +24,7 @@ export function TradingPairDropdown({ value, onChange }: PairSelectorProps) {
   const ref = useRef<HTMLDivElement>(null);
   const current = PAIRS.find(p => p.coin === value) ?? PAIRS[0];
 
-  // Close on outside click
+  // close dropdown on outside click
   useEffect(() => {
     if (!open) {
       return;

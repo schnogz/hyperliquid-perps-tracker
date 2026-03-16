@@ -7,7 +7,10 @@ import { formatPrice, formatTradeTime, WsConnection } from '@/app/utils';
 
 export function useTrades(coin: string) {
   const [trades, setTrades] = useState<Trade[]>([]);
+  // buffer holds more trades than displayed so the log-max stays stable
   const bufferRef = useRef<Trade[]>([]);
+  // running max of log(1+size) across all buffered trades, used to normalize depth bar widths
+  // NOTE: log scale prevents large whale trades from squashing all other bars to near-zero.
   const logMaxRef = useRef(0);
 
   useEffect(() => {
@@ -46,6 +49,7 @@ export function useTrades(coin: string) {
           });
         }
 
+        // prepend newest trades (reversed to chronological order) and cap the buffer
         const merged = [...newTrades.reverse(), ...bufferRef.current].slice(0, TRADE_BUFFER_SIZE);
         bufferRef.current = merged;
         setTrades(merged.slice(0, DISPLAY_TRADES));

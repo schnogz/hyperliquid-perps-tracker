@@ -38,9 +38,9 @@ export const TRADE_BUFFER_SIZE = 200;
 // minimum order depth change at a price level to trigger a row flash.
 export const FLASH_THRESHOLD = 0.5; // 50%
 
-// Minimum time (ms) between spread price tick animations. Prevents strobing
-// during high-frequency price changes. Matches the CSS animation duration.
-export const TICK_COOLDOWN = 400;
+// minimum time (ms) between spread price tick animations
+// added to prevent strobing during high-frequency price changes
+export const PRICE_TICK_COOLDOWN = 400;
 
 // colors of depth bars
 export const DEPTH_BAR_COLORS = {
@@ -49,15 +49,6 @@ export const DEPTH_BAR_COLORS = {
   buy: 'rgba(35, 120, 65, 0.35)',
   sell: 'rgba(150, 45, 45, 0.35)',
 } as const;
-
-// ─── Price formatting ───
-
-// number of significant digits to display for each coin
-// Used to compute WS nSigFigs param for price grouping.
-export const PRICE_DIGITS: Record<string, number> = {
-  BTC: 5,
-  ETH: 4,
-};
 
 // ─── Enums ───
 
@@ -87,3 +78,6 @@ export enum Tab {
 }
 
 export const USDC = 'USDC' as const;
+
+// supported trading pairs
+export const COINS = ['BTC', 'ETH'] as const;

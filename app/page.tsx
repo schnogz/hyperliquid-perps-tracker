@@ -1,32 +1,52 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MarketHeader, Orderbook, TradingPairDropdown } from '@/app/components';
-import { DEFAULT_GROUPING } from '@/app/constants';
-import { useMarketStats, useOrderbook, useTrades } from '@/app/hooks';
+import { COINS, DEFAULT_GROUPING, GROUPINGS, Tab, USDC } from '@/app/constants';
+import { useMarketStats, useOrderbook, usePriceDirection, useTrades } from '@/app/hooks';
 import { formatPrice } from '@/app/utils';
 
+// SSR-safe query string reader for useState lazy initializers.
+// Returns null during server render so defaults are used; on the client
+// the real URL value is read, avoiding a flash of incorrect state.
+const getQsParam = (key: string): string | null => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  return new URLSearchParams(window.location.search).get(key);
+};
+
 export default function Page() {
-  const [coin, setCoin] = useState('BTC');
-  const [grouping, setGrouping] = useState(DEFAULT_GROUPING);
+  const [coin, setCoin] = useState(() => {
+    const raw = getQsParam('coin');
+    return raw && (COINS as readonly string[]).includes(raw) ? raw : 'BTC';
+  });
+  const [grouping, setGrouping] = useState(() => {
+    const g = Number(getQsParam('grouping'));
+    return (GROUPINGS as readonly number[]).includes(g) ? g : DEFAULT_GROUPING;
+  });
+  const [tab, setTab] = useState(() => getQsParam('tab') === Tab.Trades ? Tab.Trades : Tab.Orders);
+  const [unit, setUnit] = useState(() => getQsParam('unit') === USDC ? USDC : coin);
+
+  // Sync state → URL
+  useEffect(() => {
+    const params = new URLSearchParams({ coin, grouping: String(grouping), tab, unit });
+    window.history.replaceState(null, '', `?${params.toString()}`);
+  }, [coin, grouping, tab, unit]);
+
+  // Reset unit when coin changes (after mount)
+  const handleCoinChange = useCallback((newCoin: string) => {
+    setCoin(newCoin);
+    setUnit(newCoin);
+  }, []);
+
   const { data } = useOrderbook(coin, grouping);
   const trades = useTrades(coin);
   const marketStats = useMarketStats(coin);
-  const prevPriceRef = useRef<number | null>(null);
 
+  // Most recent trade price drives the spread display and browser tab title
   const lastPrice = trades[0]?.price ?? null;
-
-  const priceDirection = useMemo(() => {
-    if (lastPrice === null) {
-      return null;
-    }
-    const prev = prevPriceRef.current;
-    prevPriceRef.current = lastPrice;
-    if (prev === null) {
-      return null;
-    }
-    return lastPrice >= prev ? 'up' as const : 'down' as const;
-  }, [lastPrice]);
+  const priceDirection = usePriceDirection(lastPrice);
 
   useEffect(() => {
     if (lastPrice !== null) {
@@ -41,7 +61,7 @@ export default function Page() {
     <main className="flex h-screen flex-col overflow-hidden md:grid md:grid-cols-[1fr_minmax(0,420px)] md:grid-rows-[48px_1fr]">
       {/* Header */}
       <div className="flex h-12 shrink-0 items-center border-b border-ob-border bg-ob-bg pl-1 md:col-start-1 md:row-start-1">
-        <TradingPairDropdown value={coin} onChange={setCoin} />
+        <TradingPairDropdown value={coin} onChange={handleCoinChange} />
         <MarketHeader stats={marketStats} lastPrice={lastPrice} priceDirection={priceDirection} />
       </div>
 
@@ -60,6 +80,10 @@ export default function Page() {
           priceDirection={priceDirection}
           grouping={grouping}
           onGroupingChange={setGrouping}
+          tab={tab}
+          onTabChange={setTab}
+          unit={unit}
+          onUnitChange={setUnit}
         />
       </div>
     </main>

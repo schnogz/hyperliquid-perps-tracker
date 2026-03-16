@@ -21,6 +21,8 @@ type SubscriptionEntry = {
   handlers: Set<MessageHandler>;
 };
 
+// builds unique key per subscription
+// multiple subscribes with the same key share a single WS subscription
 function buildSubKey(sub: WsSubscription): string {
   if (sub.type === Channel.L2Book) {
     const base = `${sub.type}:${sub.coin}:${sub.nSigFigs}`;
@@ -82,12 +84,9 @@ export class WsConnection {
 
     this.ensureConnected();
 
-    // Capture entry for the unsubscribe closure so it stays stable even if
-    // the map entry is replaced (won't happen, but satisfies the closure).
-    const captured = entry;
     return () => {
-      captured.handlers.delete(handler);
-      if (captured.handlers.size === 0) {
+      entry.handlers.delete(handler);
+      if (entry.handlers.size === 0) {
         this.subscriptions.delete(key);
         this.sendWsUnsubscribe(sub);
         if (this.subscriptions.size === 0) {
@@ -144,14 +143,16 @@ export class WsConnection {
     this.ws = null;
   }
 
+  // determines which handlers to route the message to (since data is different based on type)
+  // L2Book data is an object with a `coin` field
+  // Trades data is an array
   private routeMessage(msg: unknown): void {
     const typed = msg as { channel?: string; data?: unknown };
     if (!typed.channel || !typed.data) {
       return;
     }
 
-    // L2Book data is an object with a `coin` field; Trades data is an array.
-    // Extract coin when available so we only dispatch to matching subscribers.
+    // extract coin when available so we only dispatch to matching subscribers
     const coin = !Array.isArray(typed.data)
       ? (typed.data as { coin?: string }).coin
       : undefined;
@@ -169,6 +170,7 @@ export class WsConnection {
     }
   }
 
+  // exponential reconnect backoff (e.g. 1s → 2s → 4s → … → 30s max)
   private scheduleReconnect(): void {
     if (this.reconnectTimer || this.intentionallyClosed) {
       return;
