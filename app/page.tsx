@@ -1,4 +1,4 @@
-import { Dashboard } from '@/app/components';
+import { Dashboard } from '@/app/components/Dashboard';
 import { fetchMarketStats } from '@/app/hooks/useMarketStats/fetchMarketStats';
 
 // fetch fresh market data on every request, not at build time
