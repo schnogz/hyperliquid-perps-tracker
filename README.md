@@ -63,6 +63,7 @@ Hyperliquid REST API ──> useMarketStats (React Query polling) ──> Market
 - **Memoized rows**: Orderbook rows use `React.memo` with custom comparators to skip unnecessary re-renders.
 - **Event delegation**: Orderbook has an on hover effect to calculate average price and total sizes based on the hovered price groups. Instead of attaching a callback to each row (N functions that change every render), a single `onMouseOver` handler on the container catches bubbled events and reads `data-index` from the target to identify the hovered row. This keeps `React.memo` effective since rows don't receive changing callback props.
 - **CSS transitions**: Depth bar width changes are animated via CSS transitions, not JS.
+- **Server-side prefetch**: The page is a server component that fetches BTC market stats at request time and passes them as `initialData` to React Query. The market header renders with real data on first paint. React Query then takes over with client-side interval polling.
 
 ### Project Structure
 
