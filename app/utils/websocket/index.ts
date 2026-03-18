@@ -152,10 +152,12 @@ export class WsConnection {
       return;
     }
 
-    // extract coin when available so we only dispatch to matching subscribers
+    // extract coin so we only dispatch to matching subscribers
+    // L2Book data is an object with a `coin` field
+    // Trades data is an array where each element has `coin`.
     const coin = !Array.isArray(typed.data)
       ? (typed.data as { coin?: string }).coin
-      : undefined;
+      : (typed.data[0] as { coin?: string } | undefined)?.coin;
 
     for (const entry of this.subscriptions.values()) {
       if (entry.sub.type !== typed.channel) {

@@ -120,13 +120,11 @@ describe('wsConnection', () => {
     ws.subscribe({ type: Channel.Trades, coin: 'ETH' }, ethHandler);
     latestWs().simulateOpen();
 
-    // trades messages are arrays — coin is not in the data, so both fire
-    // but l2Book messages have a coin field — only matching handler fires
-    const bookMsg = { channel: Channel.L2Book, data: { coin: 'BTC', levels: [[], []], time: 0 } };
-    latestWs().simulateMessage(bookMsg);
+    // send a BTC trades message — only btcHandler should fire
+    const tradesMsg = { channel: Channel.Trades, data: [{ coin: 'BTC', side: 'B', px: '100', sz: '1', time: 0, tid: 1 }] };
+    latestWs().simulateMessage(tradesMsg);
 
-    // neither should fire for l2Book since they subscribed to trades
-    expect(btcHandler).not.toHaveBeenCalled();
+    expect(btcHandler).toHaveBeenCalledOnce();
     expect(ethHandler).not.toHaveBeenCalled();
   });
 
