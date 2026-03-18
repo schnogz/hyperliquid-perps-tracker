@@ -4,6 +4,10 @@ A live orderbook and trades widget for BTC and ETH perpetuals, powered by [Hyper
 
 Built with Next.js 16, React 19, TypeScript 5.9, and Tailwind CSS.
 
+## Live Demo
+
+[https://master.d15q9mevb7dsa7.amplifyapp.com](https://master.d15q9mevb7dsa7.amplifyapp.com)
+
 ## Prerequisites
 
 - Node.js >= 22
