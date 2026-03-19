@@ -1,7 +1,7 @@
 // formats a price as a whole number with locale commas
 // e.g. 97234.5 → "97,235"
 export function formatPrice(value: number): string {
-  return value.toLocaleString('en-US');
+  return Math.round(value).toLocaleString('en-US');
 }
 
 // formats a coin quantity to 4 decimal places

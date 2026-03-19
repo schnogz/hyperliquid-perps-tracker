@@ -7,8 +7,8 @@ describe('formatPrice', () => {
     expect(formatPrice(97234)).toBe('97,234');
   });
 
-  it('formats decimals with commas', () => {
-    expect(formatPrice(97234.5)).toBe('97,234.5');
+  it('rounds decimals to whole numbers', () => {
+    expect(formatPrice(97234.5)).toBe('97,235');
   });
 
   it('formats small numbers without commas', () => {
