@@ -46,7 +46,7 @@ npm run dev            # start dev server (http://localhost:3000)
 | commit-msg  | Conventional commit lint                    |
 | pre-push    | Full test suite                             |
 
-Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat:`, `fix:`, `chore:`).
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (e.g. `feat:`, `fix:`, `chore:`).
 
 ## Architecture
 
