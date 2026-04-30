@@ -74,7 +74,7 @@ Hyperliquid REST API ──> useMarketStats (React Query polling) ──> Market
 ```
 app/
   page.tsx                    # main page, owns URL-synced state.
-  layout.tsx                  # root layout, providers
+  layout.tsx                  # root layout, providers.
   providers.tsx               # React Query provider
   constants.ts                # shared constants and enums
   types.ts                    # shared TypeScript types
