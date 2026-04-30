@@ -2,7 +2,7 @@
 
 A live orderbook and trades widget for BTC and ETH perpetuals, powered by [Hyperliquid](https://hyperliquid.xyz)'s WebSocket feed.
 
-Built with Next.js 16, React 19, TypeScript 5.9, and Tailwind CSS
+Built with Next.js 16, React 19, TypeScript 5.9, and Tailwind CSS.
 
 ## Live Demo
 
