@@ -10,7 +10,7 @@ Built with Next.js 16, React 19, TypeScript 5.9, and Tailwind CSS.
 
 ## Prerequisites
 
-- Node.js >= 22.x
+- Node.js >= 22.x.x
 
 ## Setup
 
