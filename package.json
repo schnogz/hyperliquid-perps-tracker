@@ -7,7 +7,7 @@
   "scripts": {
     "build": "next build",
     "check:types": "tsc --noEmit --pretty",
-    "clean": "rimraf .next out coverage",
+    "clean": "rimraf .next out coverage node_modules",
     "dev": "next dev",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
