@@ -1,4 +1,4 @@
-# fullstack-takehome-project
+# hyperliquid-trader
 
 A live orderbook and trades widget for BTC and ETH perpetuals powered by [Hyperliquid](https://hyperliquid.xyz)'s WebSocket feed.
 
