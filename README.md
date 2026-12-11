@@ -1,4 +1,4 @@
-# hyperliquid-trader
+# hyperliquid-perps-tracker
 
 A live orderbook and trades widget for BTC and ETH perpetuals powered by [Hyperliquid](https://hyperliquid.xyz)'s WebSocket feed.
 
